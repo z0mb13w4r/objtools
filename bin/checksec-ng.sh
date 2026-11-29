@@ -100,13 +100,13 @@ FS_libc=0
 # version information
 version() {
   echo "checksec v1.5, Tobias Klein, www.trapkit.de, November 2011"
-  echo "checksec v1.5.1 Kyle Wickens, github.com/z0mb13w4r, November 2026"
+  echo "checksec-ng v1.5.1 Kyle Wickens, github.com/z0mb13w4r, November 2026"
   echo
 }
 
 # help
 help() {
-  echo "Usage: checksec [OPTION]"
+  echo "Usage: checksec-ng [OPTION]"
   echo
   echo "Options:"
   echo
@@ -695,11 +695,11 @@ case "$1" in
     fi
   done
   if [ ! -e /usr/bin/id ] ; then
-    printf "\n\033[33mNote: If you are running 'checksec.sh' as an unprivileged user, you\n"
+    printf "\n\033[33mNote: If you are running 'checksec-ng.sh' as an unprivileged user, you\n"
     printf "      will not see all processes. Please run the script as root.\033[m\n\n"
   else
     if !(root_privs) ; then
-      printf "\n\033[33mNote: You are running 'checksec.sh' as an unprivileged user.\n"
+      printf "\n\033[33mNote: You are running 'checksec-ng.sh' as an unprivileged user.\n"
       printf "      Too see all processes, please run the script as root.\033[m\n\n"
     fi
   fi

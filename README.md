@@ -24,7 +24,7 @@ These problems are solved by:
 
 **check-duplicates.sh**  is a script that analyses directories for duplicate files.
 
-**checksec.sh** is a security inspection script that checks binary mitigations, running processes, and kernel hardening settings (such as RELRO, Stack Canaries, NX, PIE, FORTIFY_SOURCE, and CFI).
+**checksec-ng.sh** is a security inspection script that checks binary mitigations, running processes, and kernel hardening settings (such as RELRO, Stack Canaries, NX, PIE, FORTIFY_SOURCE, and CFI).
 
 **convert-ng** is a Swiss Army Knife for manipulating data in complex ways using operations, xor, addition, subtraction, logical shifts and rotations, base32, base58, base64, base85 and vigeneree cipher. [READ MORE...](https://github.com/z0mb13w4r/objtools/wiki/convert%E2%80%90ng)
 

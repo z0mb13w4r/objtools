@@ -24,9 +24,9 @@ curl -O https://raw.githubusercontent.com/z0mb13w4r/objtools/refs/heads/main/bin
 ```
 
 ```bash
-curl -O https://raw.githubusercontent.com/z0mb13w4r/objtools/refs/heads/main/bin/checksec.sh \
-  && chmod +x checksec.sh \
-  && sudo mv checksec.sh /usr/local/bin/
+curl -O https://raw.githubusercontent.com/z0mb13w4r/objtools/refs/heads/main/bin/checksec-ng.sh \
+  && chmod +x checksec-ng.sh \
+  && sudo mv checksec-ng.sh /usr/local/bin/
 ```
 
 ```bash

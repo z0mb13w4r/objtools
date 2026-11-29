@@ -16,7 +16,7 @@ EGREPBIN=/usr/bin/egrep
 XARGSBIN=/usr/bin/xargs
 STRINGBIN=/usr/bin/strings
 
-CHECKSECSCRIPT=/usr/local/bin/checksec.sh
+CHECKSECSCRIPT=/usr/local/bin/checksec-ng.sh
 
 USERNAME=${SUDO_USER}
 PATHNAME=/
