@@ -363,6 +363,7 @@ function show_this() {
   ${FINDBIN} ${PATHNAME} -name "busybox" -type f 2>/dev/null | ${XARGSBIN} -r ${STRINGBIN} 2>/dev/null | ${GREPBIN} '[ ][v][^ ]*[.]' | ${GREPBIN} -v 'syslogd'
   ${FINDBIN} ${PATHNAME} -name "upnpd" -type f 2>/dev/null | ${XARGSBIN} -r ${STRINGBIN} 2>/dev/null | ${GREPBIN} -E 'V[0-9.]+' | ${AWKBIN} '{print "upnpd: " $0}'
   ${FINDBIN} ${PATHNAME} -name "acos_service" -type f 2>/dev/null | ${XARGSBIN} -r ${STRINGBIN} 2>/dev/null | ${GREPBIN} -E 'V[0-9]+[.][0-9]+[.][0-9]+[.][0-9]+' | ${AWKBIN} '{print "acos_service: " $0}'
+  ${FINDBIN} ${PATHNAME} -name "dropbear" -type f 2>/dev/null | ${XARGSBIN} -r ${STRINGBIN} 2>/dev/null | ${GREPBIN} -E '[0-9]+[.]' | ${GREPBIN} 'dropbear' | ${SORTBIN} -u
 
   echo && echo -e "\e[00;33m### WEBFILES #############################################\e[00m"
   zfind "${PATHNAME}" "*.asp"
