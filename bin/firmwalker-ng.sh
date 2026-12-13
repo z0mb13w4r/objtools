@@ -37,6 +37,13 @@ function zcat() {
   zcheck "cat ${1}" "${xx}"
 }
 
+function zfile() {
+  xx=$(${FINDBIN} "${1}" -name "${2}" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null)
+  if [ "${xx}" ]; then
+    echo -e "${xx}"
+  fi
+}
+
 function zfind() {
   xx=$(${FINDBIN} "${1}" -name "${2}" 2>/dev/null)
   if [ "${xx}" ]; then
@@ -378,21 +385,21 @@ function show_this() {
   zfindls ${PATHNAME} "acos_service"
   zfindls ${PATHNAME} "wpa_supplicant"
   echo
-  ${FINDBIN} ${PATHNAME} -name "toybox" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
+  zfile ${PATHNAME} "toybox"
   ${FINDBIN} ${PATHNAME} -name "toybox" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
-  ${FINDBIN} ${PATHNAME} -name "busybox" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
+  zfile ${PATHNAME} "busybox"
   ${FINDBIN} ${PATHNAME} -name "busybox" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
-  ${FINDBIN} ${PATHNAME} -name "rustybox" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
+  zfile ${PATHNAME} "rustybox"
   ${FINDBIN} ${PATHNAME} -name "rustybox" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
-  ${FINDBIN} ${PATHNAME} -name "upnpd" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
+  zfile ${PATHNAME} "upnpd"
   ${FINDBIN} ${PATHNAME} -name "upnpd" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
-  ${FINDBIN} ${PATHNAME} -name "miniupnpd" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
+  zfile ${PATHNAME} "miniupnpd"
   ${FINDBIN} ${PATHNAME} -name "miniupnpd" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
-  ${FINDBIN} ${PATHNAME} -name "firewall" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
+  zfile ${PATHNAME} "firewall"
   ${FINDBIN} ${PATHNAME} -name "firewall" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
-  ${FINDBIN} ${PATHNAME} -name "acos_service" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
+  zfile ${PATHNAME} "acos_service"
   ${FINDBIN} ${PATHNAME} -name "acos_service" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
-  ${FINDBIN} ${PATHNAME} -name "wpa_supplicant" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
+  zfile ${PATHNAME} "wpa_supplicant"
   ${FINDBIN} ${PATHNAME} -name "wpa_supplicant" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
   echo
   ${FINDBIN} ${PATHNAME} -name "busybox" -type f 2>/dev/null | ${XARGSBIN} -r ${STRINGBIN} 2>/dev/null | ${GREPBIN} '[ ][v][^ ]*[.]' | ${GREPBIN} -v 'syslogd'
