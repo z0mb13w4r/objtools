@@ -44,6 +44,13 @@ function zfind() {
   fi
 }
 
+function zfindls() {
+  xx=$(${FINDBIN} ${1} -name "${2}" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null)
+  if [ "${xx}" ]; then
+    echo -e "${xx}"
+  fi
+}
+
 function zgrep() {
   xx=$(${GREPBIN} -sirnow "${1}" -e "${2}" 2>/dev/null | ${CUTBIN} -d ':' -f 1,3 | ${SORTBIN} -u)
   if [ "${xx}" ]; then
@@ -52,7 +59,7 @@ function zgrep() {
 }
 
 function zstring() {
-  xx=$(${FINDBIN} "${1}" -type f -executable -print | ${XARGSBIN} -r ${STRINGBIN} -f | ${GREPBIN} -w "${2}" | ${SORTBIN} -u)
+  xx=$(${FINDBIN} "${1}" -type f -executable -print | ${XARGSBIN} -r ${STRINGBIN} -f | ${GREPBIN} -w "${2}" | ${CUTBIN} -d ':' -f 1 | ${AWKBIN} -v v="${2}" '{print $0 ":" v}' | ${SORTBIN} -u)
   if [ "${xx}" ]; then
     echo -e "${xx}"
   fi
@@ -350,25 +357,26 @@ function show_this() {
   zstring "${PATHNAME}" "scanf"
 
   echo && echo -e "\e[00;33m### IMPORTANT BINARIES ###################################\e[00m"
-  ${FINDBIN} ${PATHNAME} -name "ssh" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "sshd" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "scp" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "sftp" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "tftp" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "dropbear" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "toybox" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "busybox" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "rustybox" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "telnet" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "telnetd" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "openssl" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "ftpget" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "ftpput" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "upnpd" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "miniupnpd" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "firewall" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "acos_service" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
-  ${FINDBIN} ${PATHNAME} -name "wpa_supplicant" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
+
+  zfindls ${PATHNAME} "ssh"
+  zfindls ${PATHNAME} "sshd"
+  zfindls ${PATHNAME} "scp"
+  zfindls ${PATHNAME} "sftp"
+  zfindls ${PATHNAME} "tftp"
+  zfindls ${PATHNAME} "dropbear"
+  zfindls ${PATHNAME} "toybox"
+  zfindls ${PATHNAME} "busybox"
+  zfindls ${PATHNAME} "rustybox"
+  zfindls ${PATHNAME} "telnet"
+  zfindls ${PATHNAME} "telnetd"
+  zfindls ${PATHNAME} "openssl"
+  zfindls ${PATHNAME} "ftpget"
+  zfindls ${PATHNAME} "ftpput"
+  zfindls ${PATHNAME} "upnpd"
+  zfindls ${PATHNAME} "miniupnpd"
+  zfindls ${PATHNAME} "firewall"
+  zfindls ${PATHNAME} "acos_service"
+  zfindls ${PATHNAME} "wpa_supplicant"
   echo
   ${FINDBIN} ${PATHNAME} -name "toybox" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
   ${FINDBIN} ${PATHNAME} -name "toybox" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
@@ -386,7 +394,6 @@ function show_this() {
   ${FINDBIN} ${PATHNAME} -name "acos_service" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
   ${FINDBIN} ${PATHNAME} -name "wpa_supplicant" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
   ${FINDBIN} ${PATHNAME} -name "wpa_supplicant" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
-
   echo
   ${FINDBIN} ${PATHNAME} -name "busybox" -type f 2>/dev/null | ${XARGSBIN} -r ${STRINGBIN} 2>/dev/null | ${GREPBIN} '[ ][v][^ ]*[.]' | ${GREPBIN} -v 'syslogd'
   ${FINDBIN} ${PATHNAME} -name "upnpd" -type f 2>/dev/null | ${XARGSBIN} -r ${STRINGBIN} 2>/dev/null | ${GREPBIN} -E 'V[0-9.]+' | ${AWKBIN} '{print "upnpd: " $0}'
