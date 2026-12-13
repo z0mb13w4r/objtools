@@ -51,6 +51,13 @@ function zgrep() {
   fi
 }
 
+function zstring() {
+  xx=$(${FINDBIN} "${1}" -type f -executable -print | ${XARGSBIN} -r ${STRINGBIN} -f | ${GREPBIN} -w "${2}" | ${SORTBIN} -u)
+  if [ "${xx}" ]; then
+    echo -e "${xx}"
+  fi
+}
+
 function zls() {
   xx=$(${LSBIN} -al ${1} 2>/dev/null)
   zcheck "ls -al ${1}" "${xx}"
@@ -78,8 +85,11 @@ function show_this() {
   zcat "${PATHNAME%?}/etc/udhcpdw.conf"
   zcat "${PATHNAME%?}/etc/wifiap_wpa2.conf"
   zcat "${PATHNAME%?}/etc/wpa_supplicant.conf"
+  zcat "${PATHNAME%?}/etc/wpa_supplicant/wpa_supplicant.conf"
   zcat "${PATHNAME%?}/etc/bootchartd.conf"
   zcat "${PATHNAME%?}/etc/crontab"
+  zcat "${PATHNAME%?}/etc/shells"
+  zls  "${PATHNAME%?}/proc/"
   zcat "${PATHNAME%?}/proc/sys/kernel/tainted"
   zcat "${PATHNAME%?}/proc/sys/kernel/hostname"
   zcat "${PATHNAME%?}/proc/sys/kernel/osrelease"
@@ -87,6 +97,8 @@ function show_this() {
   zcat "${PATHNAME%?}/proc/version"
   zls  "${PATHNAME%?}/root/"
   zls  "${PATHNAME%?}/home/"
+  zls  "${PATHNAME%?}/bin/"
+  zcat "${PATHNAME%?}/bin/wpa.conf"
   zls  "${PATHNAME%?}/lib/modules/"
   zls  "${PATHNAME%?}/lib/systemd/system/"
   ${CATBIN} ${PATHNAME%?}/proc/modules 2>/dev/null | ${GREPBIN} -E "O|E"
@@ -304,29 +316,38 @@ function show_this() {
   echo && echo -e "\e[00;33m### COMMAND INJECTION FUNCTIONS ##########################\e[00m"
   zgrep "${PATHNAME}" "system"
   zgrep "${PATHNAME}" "exec"
-  zgrep "${PATHNAME}" "execl"
   zgrep "${PATHNAME}" "popen"
-  zgrep "${PATHNAME}" "execve"
   zgrep "${PATHNAME}" "ShellExecute"
   zgrep "${PATHNAME}" "os.execute"
   zgrep "${PATHNAME}" "subprocess.call"
   zgrep "${PATHNAME}" "eval"
   zgrep "${PATHNAME}" "cmd"
 
+  zstring "${PATHNAME}" "execl"
+  zstring "${PATHNAME}" "execle"
+  zstring "${PATHNAME}" "execlp"
+  zstring "${PATHNAME}" "execv"
+  zstring "${PATHNAME}" "execve"
+  zstring "${PATHNAME}" "execvp"
+  zstring "${PATHNAME}" "execvpe"
+  zstring "${PATHNAME}" "popen"
+  zstring "${PATHNAME}" "exec_shell_sync"
+  zstring "${PATHNAME}" "net_system_exec_shell"
+
   echo && echo -e "\e[00;33m### BANNED C FUNCTIONS ###################################\e[00m"
-  zgrep "${PATHNAME}" "strcpy"
-  zgrep "${PATHNAME}" "strcat"
-  zgrep "${PATHNAME}" "strncat"
-  zgrep "${PATHNAME}" "sprintf"
-  zgrep "${PATHNAME}" "vsprintf"
-  zgrep "${PATHNAME}" "strlen"
-  zgrep "${PATHNAME}" "memcpy"
-  zgrep "${PATHNAME}" "memcmp"
-  zgrep "${PATHNAME}" "memset"
-  zgrep "${PATHNAME}" "fopen"
-  zgrep "${PATHNAME}" "gets"
-  zgrep "${PATHNAME}" "getwd"
-  zgrep "${PATHNAME}" "scanf"
+  zstring "${PATHNAME}" "strcpy"
+  zstring "${PATHNAME}" "strcat"
+  zstring "${PATHNAME}" "strncat"
+  zstring "${PATHNAME}" "sprintf"
+  zstring "${PATHNAME}" "vsprintf"
+  zstring "${PATHNAME}" "strlen"
+  zstring "${PATHNAME}" "memcpy"
+  zstring "${PATHNAME}" "memcmp"
+  zstring "${PATHNAME}" "memset"
+  zstring "${PATHNAME}" "fopen"
+  zstring "${PATHNAME}" "gets"
+  zstring "${PATHNAME}" "getwd"
+  zstring "${PATHNAME}" "scanf"
 
   echo && echo -e "\e[00;33m### IMPORTANT BINARIES ###################################\e[00m"
   ${FINDBIN} ${PATHNAME} -name "ssh" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
@@ -347,6 +368,7 @@ function show_this() {
   ${FINDBIN} ${PATHNAME} -name "miniupnpd" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
   ${FINDBIN} ${PATHNAME} -name "firewall" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
   ${FINDBIN} ${PATHNAME} -name "acos_service" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
+  ${FINDBIN} ${PATHNAME} -name "wpa_supplicant" ! -type d 2>/dev/null | ${XARGSBIN} -r ${LSBIN} -al 2>/dev/null
   echo
   ${FINDBIN} ${PATHNAME} -name "toybox" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
   ${FINDBIN} ${PATHNAME} -name "toybox" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
@@ -354,11 +376,17 @@ function show_this() {
   ${FINDBIN} ${PATHNAME} -name "busybox" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
   ${FINDBIN} ${PATHNAME} -name "rustybox" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
   ${FINDBIN} ${PATHNAME} -name "rustybox" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
-
+  ${FINDBIN} ${PATHNAME} -name "upnpd" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
   ${FINDBIN} ${PATHNAME} -name "upnpd" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
+  ${FINDBIN} ${PATHNAME} -name "miniupnpd" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
   ${FINDBIN} ${PATHNAME} -name "miniupnpd" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
+  ${FINDBIN} ${PATHNAME} -name "firewall" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
   ${FINDBIN} ${PATHNAME} -name "firewall" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
+  ${FINDBIN} ${PATHNAME} -name "acos_service" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
   ${FINDBIN} ${PATHNAME} -name "acos_service" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
+  ${FINDBIN} ${PATHNAME} -name "wpa_supplicant" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
+  ${FINDBIN} ${PATHNAME} -name "wpa_supplicant" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
+
   echo
   ${FINDBIN} ${PATHNAME} -name "busybox" -type f 2>/dev/null | ${XARGSBIN} -r ${STRINGBIN} 2>/dev/null | ${GREPBIN} '[ ][v][^ ]*[.]' | ${GREPBIN} -v 'syslogd'
   ${FINDBIN} ${PATHNAME} -name "upnpd" -type f 2>/dev/null | ${XARGSBIN} -r ${STRINGBIN} 2>/dev/null | ${GREPBIN} -E 'V[0-9.]+' | ${AWKBIN} '{print "upnpd: " $0}'
