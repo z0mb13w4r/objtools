@@ -78,7 +78,7 @@ function zls() {
 }
 
 function show_check() {
-  echo -e "\e[00;33m### COMMAND INJECTION FUNCTIONS ##########################\e[00m"
+  echo && echo -e "\e[00;33m### COMMAND INJECTION FUNCTIONS ##########################\e[00m"
   zgrep "${1}" "system"
   zgrep "${1}" "exec"
   zgrep "${1}" "popen"
@@ -365,41 +365,7 @@ function show_this() {
   echo
   ${FINDBIN} ${PATHNAME} -name "mini_httpd" -type f 2>/dev/null | ${XARGSBIN} -r ${STRINGBIN} 2>/dev/null | ${GREPBIN} -E 'httpd/[0-9]+[.][0-9]+'
 
-  echo && echo -e "\e[00;33m### COMMAND INJECTION FUNCTIONS ##########################\e[00m"
-  zgrep "${PATHNAME}" "system"
-  zgrep "${PATHNAME}" "exec"
-  zgrep "${PATHNAME}" "popen"
-  zgrep "${PATHNAME}" "ShellExecute"
-  zgrep "${PATHNAME}" "os.execute"
-  zgrep "${PATHNAME}" "subprocess.call"
-  zgrep "${PATHNAME}" "eval"
-  zgrep "${PATHNAME}" "cmd"
-
-  zstring "${PATHNAME}" "execl"
-  zstring "${PATHNAME}" "execle"
-  zstring "${PATHNAME}" "execlp"
-  zstring "${PATHNAME}" "execv"
-  zstring "${PATHNAME}" "execve"
-  zstring "${PATHNAME}" "execvp"
-  zstring "${PATHNAME}" "execvpe"
-  zstring "${PATHNAME}" "popen"
-  zstring "${PATHNAME}" "exec_shell_sync"
-  zstring "${PATHNAME}" "net_system_exec_shell"
-
-  echo && echo -e "\e[00;33m### BANNED C FUNCTIONS ###################################\e[00m"
-  zstring "${PATHNAME}" "strcpy"
-  zstring "${PATHNAME}" "strcat"
-  zstring "${PATHNAME}" "strncat"
-  zstring "${PATHNAME}" "sprintf"
-  zstring "${PATHNAME}" "vsprintf"
-  zstring "${PATHNAME}" "strlen"
-  zstring "${PATHNAME}" "memcpy"
-  zstring "${PATHNAME}" "memcmp"
-  zstring "${PATHNAME}" "memset"
-  zstring "${PATHNAME}" "fopen"
-  zstring "${PATHNAME}" "gets"
-  zstring "${PATHNAME}" "getwd"
-  zstring "${PATHNAME}" "scanf"
+  show_check "${PATHNAME}"
 
   echo && echo -e "\e[00;33m### IMPORTANT BINARIES ###################################\e[00m"
 
@@ -463,7 +429,9 @@ function show_this() {
 
   echo && echo -e "\e[00;33m### EMAILS ###############################################\e[00m"
   ${GREPBIN} -sRIEoh '([[:alnum:]_.-]+@[[:alnum:]_.-]+?\.[[:alpha:].]{2,6})' "$@" --exclude-dir='dev' ${PATHNAME} | ${SORTBIN} -u
+}
 
+function show_complete() {
   echo && echo -e "\e[00;33m### SCAN COMPLETE ########################################\e[00m"
 }
 
@@ -565,6 +533,8 @@ main() {
   else
     show_this
   fi
+
+  show_complete
 }
 
 main "$@"
