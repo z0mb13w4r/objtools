@@ -77,6 +77,44 @@ function zls() {
   zcheck "ls -al ${1}" "${xx}"
 }
 
+function show_check() {
+  echo -e "\e[00;33m### COMMAND INJECTION FUNCTIONS ##########################\e[00m"
+  zgrep "${1}" "system"
+  zgrep "${1}" "exec"
+  zgrep "${1}" "popen"
+  zgrep "${1}" "ShellExecute"
+  zgrep "${1}" "os.execute"
+  zgrep "${1}" "subprocess.call"
+  zgrep "${1}" "eval"
+  zgrep "${1}" "cmd"
+
+  zstring "${1}" "execl"
+  zstring "${1}" "execle"
+  zstring "${1}" "execlp"
+  zstring "${1}" "execv"
+  zstring "${1}" "execve"
+  zstring "${1}" "execvp"
+  zstring "${1}" "execvpe"
+  zstring "${1}" "popen"
+  zstring "${1}" "exec_shell_sync"
+  zstring "${1}" "net_system_exec_shell"
+
+  echo && echo -e "\e[00;33m### BANNED C FUNCTIONS ###################################\e[00m"
+  zstring "${1}" "strcpy"
+  zstring "${1}" "strcat"
+  zstring "${1}" "strncat"
+  zstring "${1}" "sprintf"
+  zstring "${1}" "vsprintf"
+  zstring "${1}" "strlen"
+  zstring "${1}" "memcpy"
+  zstring "${1}" "memcmp"
+  zstring "${1}" "memset"
+  zstring "${1}" "fopen"
+  zstring "${1}" "gets"
+  zstring "${1}" "getwd"
+  zstring "${1}" "scanf"
+}
+
 function show_this() {
   echo -e "\e[00;33m### SYSTEM FILES #########################################\e[00m"
   zls  "${PATHNAME%?}/etc/"
@@ -473,8 +511,8 @@ function show_version() {
 parse_args() {
   while [[ $# -gt 0 ]]; do
     case ${1} in
-      user)
-        COMMAND=${1}
+      -c|--check)
+        COMMAND=check
         shift # past argument
         ;;
       -v|--version)
@@ -522,7 +560,11 @@ main() {
   fi
 
   show_version
-  show_this
+  if [ "${COMMAND}" == "check" ]; then
+    show_check "${PATHNAME%?}"
+  else
+    show_this
+  fi
 }
 
 main "$@"
