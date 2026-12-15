@@ -77,7 +77,7 @@ function zls() {
   zcheck "ls -al ${1}" "${xx}"
 }
 
-function show_check() {
+function show_check1() {
   echo && echo -e "\e[00;33m### COMMAND INJECTION FUNCTIONS ##########################\e[00m"
   zgrep "${1}" "system"
   zgrep "${1}" "exec"
@@ -113,6 +113,13 @@ function show_check() {
   zstring "${1}" "gets"
   zstring "${1}" "getwd"
   zstring "${1}" "scanf"
+}
+
+function show_check2() {
+  echo && echo -e "\e[00;33m### BINARY CHECKS ########################################\e[00m"
+  ${CHECKSECSCRIPT} --file "${1}" 2>/dev/null | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
+  echo
+  ${FILEBIN} "${1}" 2>/dev/null
 }
 
 function show_this() {
@@ -365,7 +372,7 @@ function show_this() {
   echo
   ${FINDBIN} ${PATHNAME} -name "mini_httpd" -type f 2>/dev/null | ${XARGSBIN} -r ${STRINGBIN} 2>/dev/null | ${GREPBIN} -E 'httpd/[0-9]+[.][0-9]+'
 
-  show_check "${PATHNAME}"
+  show_check1 "${PATHNAME}"
 
   echo && echo -e "\e[00;33m### IMPORTANT BINARIES ###################################\e[00m"
 
@@ -529,7 +536,8 @@ main() {
 
   show_version
   if [ "${COMMAND}" == "check" ]; then
-    show_check "${PATHNAME%?}"
+    show_check1 "${PATHNAME%?}"
+    show_check2 "${PATHNAME%?}"
   else
     show_this
   fi
