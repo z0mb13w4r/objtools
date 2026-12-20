@@ -100,6 +100,20 @@ function show_check1() {
   zstring "${1}" "net_system_exec_shell"
 
   echo && echo -e "\e[00;33m### BANNED C FUNCTIONS ###################################\e[00m"
+  zgrep "${1}" "strcpy"
+  zgrep "${1}" "strcat"
+  zgrep "${1}" "strncat"
+  zgrep "${1}" "sprintf"
+  zgrep "${1}" "vsprintf"
+  zgrep "${1}" "strlen"
+  zgrep "${1}" "memcpy"
+  zgrep "${1}" "memcmp"
+  zgrep "${1}" "memset"
+  zgrep "${1}" "fopen"
+  zgrep "${1}" "gets"
+  zgrep "${1}" "getwd"
+  zgrep "${1}" "scanf"
+
   zstring "${1}" "strcpy"
   zstring "${1}" "strcat"
   zstring "${1}" "strncat"
@@ -369,7 +383,6 @@ function show_this() {
   ${FINDBIN} ${PATHNAME} -name "httpd" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
   ${FINDBIN} ${PATHNAME} -name "mini_httpd" -type f 2>/dev/null | ${XARGSBIN} -r ${FILEBIN} 2>/dev/null
   ${FINDBIN} ${PATHNAME} -name "httpd" -type f 2>/dev/null | ${XARGSBIN} -r ${STRINGBIN} 2>/dev/null | ${GREPBIN} -E '^V[0-9]+[.][0-9]+'
-  echo
   ${FINDBIN} ${PATHNAME} -name "mini_httpd" -type f 2>/dev/null | ${XARGSBIN} -r ${STRINGBIN} 2>/dev/null | ${GREPBIN} -E 'httpd/[0-9]+[.][0-9]+'
 
   show_check1 "${PATHNAME}"
