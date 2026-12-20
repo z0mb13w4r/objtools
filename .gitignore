@@ -67,6 +67,7 @@ dkms.conf
 # Temporary Files
 bin/*-ng
 samples/
+*.ctb~*
 *.swp
 
 # Compressed Files
