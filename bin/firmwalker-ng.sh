@@ -215,6 +215,7 @@ function show_this() {
   echo && echo -e "\e[00;33m### CONFIG RELATED FILES #################################\e[00m"
   zfind "${PATHNAME}" "*.conf"
   zfind "${PATHNAME}" "*.cfg"
+  zfind "${PATHNAME}" "*.dtb"
   zfind "${PATHNAME}" "*.ini"
 
   echo && echo -e "\e[00;33m### DATABASE RELATED FILES ###############################\e[00m"
