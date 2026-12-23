@@ -130,6 +130,9 @@ function show_check1() {
 }
 
 function show_check2() {
+  echo && echo -e "\e[00;33m### SSL RELATED FILES ####################################\e[00m"
+  ${STRINGBIN} "${1}" | ${SEDBIN} -n '/BEGIN PUBLIC KEY/,/END PUBLIC KEY/p'
+
   echo && echo -e "\e[00;33m### BINARY CHECKS ########################################\e[00m"
   ${CHECKSECSCRIPT} --file "${1}" 2>/dev/null | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
   echo
@@ -460,7 +463,7 @@ function show_usage() {
   ${CATBIN} << EOF
 Usage: ${SCRIPTNAME} v${SCRIPTVERSION}
 EXAMPLES:
-  ${SCRIPTNAME} user
+  ${SCRIPTNAME} -f|--file
   ${SCRIPTNAME} -v|--version
   ${SCRIPTNAME} -h|--help
 EOF
@@ -500,8 +503,8 @@ function show_version() {
 parse_args() {
   while [[ $# -gt 0 ]]; do
     case ${1} in
-      -c|--check)
-        COMMAND=check
+      -f|--file)
+        COMMAND=file
         shift # past argument
         ;;
       -v|--version)
@@ -549,7 +552,7 @@ main() {
   fi
 
   show_version
-  if [ "${COMMAND}" == "check" ]; then
+  if [ "${COMMAND}" == "file" ]; then
     show_check1 "${PATHNAME%?}"
     show_check2 "${PATHNAME%?}"
   else
