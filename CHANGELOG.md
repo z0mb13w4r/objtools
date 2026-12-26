@@ -1,7 +1,8 @@
-v2.0 - ??/12/2026
+v2.0 - 26/12/2026
 -----------------------------------------------------------------------
 [+] Updated REMnux upgrade script.  
 [+] Updated the firmware enumeration script.  
+[+] Updated binary security inspection script.  
 [+] Updated man pages and handbooks.  
 [+] Bug fixes.  
 
