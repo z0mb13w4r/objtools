@@ -216,6 +216,7 @@ function show_this() {
   zfind "${PATHNAME}" "*.pub"
 
   echo && echo -e "\e[00;33m### CONFIG RELATED FILES #################################\e[00m"
+  zfind "${PATHNAME}" "*.config"
   zfind "${PATHNAME}" "*.conf"
   zfind "${PATHNAME}" "*.cfg"
   zfind "${PATHNAME}" "*.dtb"
