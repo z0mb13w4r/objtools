@@ -1,6 +1,6 @@
 #!/bin/bash
 
-SCRIPTVERSION=1.5
+SCRIPTVERSION=1.6
 SCRIPTNAME=$(basename "$0")
 
 JQBIN=/usr/bin/jq
@@ -147,14 +147,14 @@ function do_gitsetup() {
 }
 
 function do_debians() {
-  ${APTBIN} install -y binutils-dev libssl-dev zlib1g-dev libfuzzy-dev libbz2-dev liblz4-dev libucl-dev
-  ${APTBIN} install -y build-essential liblzma-dev liblzo2-dev zlib1g-dev libfontconfig1-dev
+  ${APTBIN} install -y 7zip zstd srecord tar unzip sleuthkit cabextract curl wget lz4 \
+    lzop unrar unyaffs build-essential binutils-dev libfuzzy-dev clang liblzo2-dev libucl-dev \
+    liblz4-dev libbz2-dev zlib1g-dev libfontconfig1-dev liblzma-dev libssl-dev cpio device-tree-compiler
 
-  ${APTBIN} install -y vim-gtk3 git git-doc git-email screen meld openvpn
-  ${APTBIN} install -y device-tree-compiler
-  ${APTBIN} install -y python3-scapy python3-pyx python3-nmap nmap
-  ${APTBIN} install -y cherrytree
-  ${APTBIN} install -y john
+  ${APTBIN} install -y screen john nmap openvpn
+  ${APTBIN} install -y vim-gtk3 git git-doc git-email meld cherrytree
+  ${APTBIN} install -y qemu-system qemu-user-static qemu-utils
+  ${APTBIN} install -y python3-lzo python3-scapy python3-pyx  python3-nmap python3-pip
 }
 
 function do_objtools() {
