@@ -11,8 +11,6 @@
 #include "readelf.h"
 #include "objutils.h"
 
-static const int MAXSIZE = 30;
-
 int dumpelf(const pbuffer_t p, const poptions_t o, const char* name) {
   if (isELF(p)) {
     dumpelf_archeader(p, o, name);

@@ -5,7 +5,7 @@
 #include "memuse.h"
 #include "memfind.h"
 
-#ifdef BUILD_UBUNTU_24_04
+#if defined BUILD_UBUNTU_24_04 || defined BUILD_UBUNTU_26_04
 static int evp(const EVP_MD* q, const unknown_t p, const size_t size, puchar_t md) {
   if (NULL == p || NULL == q) return -1;
 
@@ -31,7 +31,7 @@ static int evp(const EVP_MD* q, const unknown_t p, const size_t size, puchar_t m
 
 int md5(const unknown_t p, const size_t size, puchar_t md) {
   xmemclr(md, MD5_DIGEST_LENGTH);
-#ifdef BUILD_UBUNTU_24_04
+#if defined BUILD_UBUNTU_24_04 || defined BUILD_UBUNTU_26_04
   return evp(EVP_md5(), p, size, md);
 #else
   MD5_CTX context;
@@ -47,7 +47,7 @@ int md5(const unknown_t p, const size_t size, puchar_t md) {
 
 int sha1(const unknown_t p, const size_t size, puchar_t md) {
   xmemclr(md, SHA_DIGEST_LENGTH);
-#ifdef BUILD_UBUNTU_24_04
+#if defined BUILD_UBUNTU_24_04 || defined BUILD_UBUNTU_26_04
   return evp(EVP_sha1(), p, size, md);
 #else
   SHA_CTX context;
@@ -63,7 +63,7 @@ int sha1(const unknown_t p, const size_t size, puchar_t md) {
 
 int sha256(const unknown_t p, const size_t size, puchar_t md) {
   xmemclr(md, SHA256_DIGEST_LENGTH);
-#ifdef BUILD_UBUNTU_24_04
+#if defined BUILD_UBUNTU_24_04 || defined BUILD_UBUNTU_26_04
   return evp(EVP_sha256(), p, size, md);
 #else
   SHA256_CTX context;
@@ -79,7 +79,7 @@ int sha256(const unknown_t p, const size_t size, puchar_t md) {
 
 int sha512(const unknown_t p, const size_t size, puchar_t md) {
   xmemclr(md, SHA512_DIGEST_LENGTH);
-#ifdef BUILD_UBUNTU_24_04
+#if defined BUILD_UBUNTU_24_04 || defined BUILD_UBUNTU_26_04
   return evp(EVP_sha512(), p, size, md);
 #else
   SHA512_CTX context;
@@ -94,7 +94,7 @@ int sha512(const unknown_t p, const size_t size, puchar_t md) {
 
 int ripemd160(const unknown_t p, const size_t size, puchar_t md) {
   xmemclr(md, RIPEMD160_DIGEST_LENGTH);
-#ifdef BUILD_UBUNTU_24_04
+#if defined BUILD_UBUNTU_24_04 || defined BUILD_UBUNTU_26_04
   return evp(EVP_ripemd160(), p, size, md);
 #else
   RIPEMD160_CTX context;

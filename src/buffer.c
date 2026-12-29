@@ -135,7 +135,7 @@ handle_t bclone(handle_t p, const int offset, const size_t size) {
   if (ismode(p, MODE_BUFFER)) {
     unknown_t p0 = getp(p, offset, size);
     if (p0) {
-      pbuffer_t p1 = bmalloc(size);
+      pbuffer_t p1 = bsalloc(size);
       if (issafe(p1)) {
         xmemcpy(p1->data, p0, size);
         return p1;

@@ -10,6 +10,7 @@
 
 //#define BUILD_UBUNTU_20_04
 //#define BUILD_UBUNTU_24_04
+//#define BUILD_UBUNTU_26_04
 
 #define ECODE_OK             (0)
 #define ECODE_GENERIC        (-1)

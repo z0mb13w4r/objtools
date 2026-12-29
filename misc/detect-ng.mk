@@ -52,6 +52,7 @@ SYS_OBJS = \
 	-lcrypto \
 	-ldwarf \
 	-lfuzzy \
+	-lzstd \
 	-lbfd \
 	-lrt \
 	-lz

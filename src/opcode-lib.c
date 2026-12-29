@@ -29,7 +29,7 @@ static int custom_fprintf(void *p, const char * format, ...) {
 
   return n;
 }
-#ifdef BUILD_UBUNTU_24_04
+#if defined BUILD_UBUNTU_24_04 || defined BUILD_UBUNTU_26_04
 static int styled_fprintf(void *p, enum disassembler_style style, const char * format, ...) {
   popcode_t oc = CAST(popcode_t, p);
   va_list args;
@@ -94,7 +94,7 @@ int opcodelib_open(handle_t p, handle_t o) {
 
       if (di) {
         /* Construct and configure the disassembler_info class using stdout */
-#ifdef BUILD_UBUNTU_24_04
+#if defined BUILD_UBUNTU_24_04 || defined BUILD_UBUNTU_26_04
         init_disassemble_info(di, oc,
                  CAST(fprintf_ftype, custom_fprintf),
                  CAST(fprintf_styled_ftype, styled_fprintf));
