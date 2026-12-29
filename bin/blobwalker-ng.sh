@@ -1,6 +1,6 @@
 #!/bin/bash
 
-SCRIPTVERSION=1.1
+SCRIPTVERSION=1.2
 SCRIPTNAME=$(basename "$0")
 
 LSBIN=/usr/bin/ls
@@ -23,7 +23,7 @@ SHA256SUMBIN=/usr/bin/sha256sum
 USERNAME=${SUDO_USER}
 PATHNAME=
 
-BINLIST='aria2c\|arp\|ash\|awk\|base64\|bash\|busybox\|cat\|chmod\|chown\|cp\|csh\|curl\|cut\|dash\|date\|dd\|diff\|dmsetup\|docker\|ed\|emacs\|env\|expand\|expect\|file\|find\|flock\|fmt\|fold\|ftp\|gawk\|gdb\|gimp\|git\|grep\|head\|ht\|iftop\|ionice\|ip$\|irb\|jjs\|jq\|jrunscript\|ksh\|ld.so\|ldconfig\|less\|logsave\|lua\|make\|man\|mawk\|more\|mv\|mysql\|nano\|nawk\|nc\|netcat\|nice\|nl\|nmap\|node\|od\|openssl\|perl\|pg\|php\|pic\|pico\|python\|readelf\|rlwrap\|rpm\|rpmquery\|rsync\|ruby\|run-parts\|rvim\|scp\|script\|sed\|setarch\|sftp\|sh\|shuf\|socat\|sort\|sqlite3\|ssh$\|start-stop-daemon\|stdbuf\|strace\|systemctl\|tail\|tar\|taskset\|tclsh\|tee\|telnet\|tftp\|time\|timeout\|ul\|unexpand\|uniq\|unshare\|vi\|vim\|watch\|wget\|wish\|xargs\|xxd\|zip\|zsh'
+BINLIST='aria2c|arp|ash|awk|base64|bash|busybox|cat|chmod|chown|cp|csh|curl|cut|dash|date|dd|diff|dmsetup|docker|ed|emacs|env|expand|expect|file|find|flock|fmt|fold|ftp|gawk|gdb|gimp|git|grep|head|ht|iftop|ionice|ip$|irb|jjs|jq|jrunscript|ksh|ld.so|ldconfig|less|logsave|lua|make|man|mawk|more|mv|mysql|nano|nawk|nc|netcat|nice|nl|nmap|node|od|openssl|perl|pg|php|pic|pico|python|readelf|rlwrap|rpm|rpmquery|rsync|ruby|run-parts|rvim|scp|script|sed|setarch|sftp|sh|shuf|socat|sort|sqlite3|ssh|start-stop-daemon|stdbuf|strace|systemctl|tail|tar|taskset|tclsh|tee|telnet|tftp|time|timeout|ul|unexpand|uniq|unshare|vi|vim|watch|wget|wish|xargs|xxd|zip|zsh'
 
 function zshow() {
   echo -e "\e[00;32m${1}:\e[00m"
@@ -54,11 +54,11 @@ function show_scanner() {
   ${STRINGSBIN} ${PATHNAME} | ${GREPBIN} -sIEho '(http|https)://[^/"]+' | ${SORTBIN} -u
   ${STRINGSBIN} ${PATHNAME} | ${GREPBIN} -sIEho '(ftp|ftps|tftp)://[^/"]+' | ${SORTBIN} -u
   ${STRINGSBIN} ${PATHNAME} | ${GREPBIN} -sIEho '([[:alnum:]_.-]+@[[:alnum:]_.-]+?\.[[:alpha:].]{2,6})' "$@" | ${SORTBIN} -u
-  ${STRINGSBIN} ${PATHNAME} | ${GREPBIN} -i 'version\|copyright\|password\|root'
+  ${STRINGSBIN} ${PATHNAME} | ${GREPBIN} -iE 'version|copyright|password|admin|root|telnet'
 
-  #${STRINGSBIN} ${PATHNAME} | ${GREPBIN} ${BINLIST}
+  #${STRINGSBIN} ${PATHNAME} | ${GREPBIN} -wE ${BINLIST}
 
-  echo -e '\n' && echo -e "\e[00;33m### SCAN COMPLETE ########################################\e[00m"
+  echo -e "\e[00;33m### SCAN COMPLETE ########################################\e[00m"
 }
 
 function show_strings() {
@@ -83,6 +83,9 @@ function show_this() {
   #${HEXDUMPBIN} -C ${PATHNAME} | head
   #zdo "${GDISKBIN} -l ${PATHNAME}"
   zdo "${FDISKBIN} -lu ${PATHNAME}"
+
+# Example: Find AES key in memory dump
+#strings memory_dump.bin | grep -E "^[0-9a-fA-F]{32}$"  # 128-bit AES key (hex)
 
   echo -e "\e[00;33m### SCAN COMPLETE ########################################\e[00m"
 }
@@ -130,8 +133,12 @@ function show_version() {
 parse_args() {
   while [[ $# -gt 0 ]]; do
     case ${1} in
-      strings|scanner)
-        COMMAND=${1}
+      -c|--check)
+        COMMAND=scanner
+        shift # past argument
+        ;;
+      -s|--strings)
+        COMMAND=strings
         shift # past argument
         ;;
       -v|--version)
