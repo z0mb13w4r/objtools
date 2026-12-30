@@ -2,6 +2,8 @@
 
 ZIPBIN=/usr/bin/7z
 CATBIN=/usr/bin/cat
+FINDBIN=/usr/bin/find
+GREPBIN=/usr/bin/grep
 SHA256SUMBIN=/usr/bin/sha256sum
 
 SCRIPTVERSION=1.1
@@ -95,8 +97,7 @@ main() {
   fi
 
   if [ "${COMMAND}" == "recursive" ]; then
-    #ls -Sl ##| grep -v '/$'
-    xx=$(find . -maxdepth 1 -type f -size +5M | grep -vE '~$|7z$|zip$')
+    xx=$(${FINDBIN} * -maxdepth 1 -type f -size +5M | ${GREPBIN} -vE '~$|7z$|zip$')
     for x in ${xx}; do
       backup7z ${x}
     done
