@@ -4,7 +4,7 @@ ZIPBIN=/usr/bin/7z
 CATBIN=/usr/bin/cat
 SHA256SUMBIN=/usr/bin/sha256sum
 
-SCRIPTVERSION=1.0
+SCRIPTVERSION=1.1
 SCRIPTNAME=$(basename "$0")
 
 function backup7z() {
@@ -55,6 +55,10 @@ function show_version() {
 parse_args() {
   while [[ $# -gt 0 ]]; do
     case ${1} in
+      -r|--recursive)
+        COMMAND=recursive
+        shift # past argument
+        ;;
       -v|--version)
         COMMAND=version
         shift # past argument
@@ -90,12 +94,18 @@ main() {
     exit 0
   fi
 
-  if [[ -z "${PATHNAME}" ]]; then
+  if [ "${COMMAND}" == "recursive" ]; then
+    #ls -Sl ##| grep -v '/$'
+    xx=$(find . -maxdepth 1 -type f -size +5M | grep -vE '~$|7z$|zip$')
+    for x in ${xx}; do
+      backup7z ${x}
+    done
+  elif [[ -z "${PATHNAME}" ]]; then
     show_usage
     exit 1
+  else
+    backup7z ${PATHNAME}
   fi
-
-  backup7z ${PATHNAME}
 }
 
 main "$@"
