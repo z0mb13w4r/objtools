@@ -1,6 +1,6 @@
 #!/bin/bash
 
-SCRIPTVERSION=1.3
+SCRIPTVERSION=1.4
 SCRIPTNAME=$(basename "$0")
 
 LSBIN=/usr/bin/ls
@@ -15,6 +15,9 @@ SORTBIN=/usr/bin/sort
 EGREPBIN=/usr/bin/egrep
 XARGSBIN=/usr/bin/xargs
 STRINGBIN=/usr/bin/strings
+
+#READELFBIN=/usr/bin/readelf
+READELFBIN=/usr/local/bin/readelf-ng
 
 CHECKSECSCRIPT=/usr/local/bin/checksec-ng.sh
 
@@ -35,6 +38,13 @@ function zcheck() {
 function zcat() {
   xx=$(${CATBIN} "${1}" 2>/dev/null)
   zcheck "cat ${1}" "${xx}"
+}
+
+function zchecksec() {
+  xx=$(${FINDBIN} "${1}" -name "${2}" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g")
+  if [ "${xx}" ]; then
+    echo -e "${xx}"
+  fi
 }
 
 function zfile() {
@@ -81,6 +91,25 @@ function show_check1() {
   echo && echo -e "\e[00;33m### COMMAND INJECTION FUNCTIONS ##########################\e[00m"
   zgrep "${1}" "system"
   zgrep "${1}" "exec"
+  zgrep "${1}" "curl_exec"
+  zgrep "${1}" "shell_exec"
+  zgrep "${1}" "passthru"
+  zgrep "${1}" "proc_open"
+  zgrep "${1}" "assert"
+  zgrep "${1}" "create_function"
+  zgrep "${1}" "preg_replace"
+#  zgrep "${1}" "include"
+#  zgrep "${1}" "require"
+#  zgrep "${1}" "include_once"
+#  zgrep "${1}" "require_once"
+  zgrep "${1}" "fopen"
+  zgrep "${1}" "readfile"
+  zgrep "${1}" "file_get_contents"
+  zgrep "${1}" "file_put_contents"
+  zgrep "${1}" "unlink"
+  zgrep "${1}" "move_uploaded_file"
+  zgrep "${1}" "file_get_contents"
+  zgrep "${1}" "unserialize"
   zgrep "${1}" "popen"
   zgrep "${1}" "ShellExecute"
   zgrep "${1}" "os.execute"
@@ -137,6 +166,9 @@ function show_check2() {
   ${CHECKSECSCRIPT} --file "${1}" 2>/dev/null | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
   echo
   ${FILEBIN} "${1}" 2>/dev/null
+
+#  echo && echo -e "\e[00;33m### READELF CHECKS #######################################\e[00m"
+#  ${READELFBIN} -hS "${1}" 2>/dev/null
 }
 
 function show_this() {
@@ -411,25 +443,30 @@ function show_this() {
   zfindls ${PATHNAME} "upnpd"
   zfindls ${PATHNAME} "miniupnpd"
   zfindls ${PATHNAME} "firewall"
+  zfindls ${PATHNAME} "acos_wpsd"
   zfindls ${PATHNAME} "acos_service"
   zfindls ${PATHNAME} "wpa_supplicant"
   echo
   zfile ${PATHNAME} "toybox"
-  ${FINDBIN} ${PATHNAME} -name "toybox" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
+  zchecksec ${PATHNAME} "toybox"
   zfile ${PATHNAME} "busybox"
-  ${FINDBIN} ${PATHNAME} -name "busybox" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
+  zchecksec ${PATHNAME} "busybox"
   zfile ${PATHNAME} "rustybox"
-  ${FINDBIN} ${PATHNAME} -name "rustybox" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
+  zchecksec ${PATHNAME} "rustybox"
   zfile ${PATHNAME} "upnpd"
-  ${FINDBIN} ${PATHNAME} -name "upnpd" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
+  zchecksec ${PATHNAME} "upnpd"
   zfile ${PATHNAME} "miniupnpd"
-  ${FINDBIN} ${PATHNAME} -name "miniupnpd" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
+  zchecksec ${PATHNAME} "miniupnpd"
   zfile ${PATHNAME} "firewall"
-  ${FINDBIN} ${PATHNAME} -name "firewall" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
+  zchecksec ${PATHNAME} "firewall"
+  zfile ${PATHNAME} "acos_wpsd"
+  zchecksec ${PATHNAME} "acos_wpsd"
   zfile ${PATHNAME} "acos_service"
-  ${FINDBIN} ${PATHNAME} -name "acos_service" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
+  zchecksec ${PATHNAME} "acos_service"
   zfile ${PATHNAME} "wpa_supplicant"
-  ${FINDBIN} ${PATHNAME} -name "wpa_supplicant" -type f 2>/dev/null | ${XARGSBIN} -r ${CHECKSECSCRIPT} --file 2>/dev/null | ${GREPBIN} -v 'FILE' | ${SEDBIN} -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g"
+  zchecksec ${PATHNAME} "wpa_supplicant"
+  zfile ${PATHNAME} "appeventd"
+  zchecksec ${PATHNAME} "appeventd"
   echo
   ${FINDBIN} ${PATHNAME} -name "busybox" -type f 2>/dev/null | ${XARGSBIN} -r ${STRINGBIN} 2>/dev/null | ${GREPBIN} '[ ][v][^ ]*[.]' | ${GREPBIN} -v 'syslogd'
   ${FINDBIN} ${PATHNAME} -name "upnpd" -type f 2>/dev/null | ${XARGSBIN} -r ${STRINGBIN} 2>/dev/null | ${GREPBIN} -E 'V[0-9.]+' | ${AWKBIN} '{print "upnpd: " $0}'
