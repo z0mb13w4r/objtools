@@ -167,8 +167,11 @@ function show_check2() {
   echo
   ${FILEBIN} "${1}" 2>/dev/null
 
-#  echo && echo -e "\e[00;33m### READELF CHECKS #######################################\e[00m"
-#  ${READELFBIN} -hS "${1}" 2>/dev/null
+}
+
+function show_readelf() {
+  echo -e "\e[00;33m### READELF CHECKS #######################################\e[00m"
+  ${READELFBIN} -hS "${1}" 2>/dev/null
 }
 
 function show_this() {
@@ -545,12 +548,16 @@ parse_args() {
         COMMAND=file
         shift # past argument
         ;;
-      -v|--version)
-        COMMAND=version
+      -r|--readelf)
+        COMMAND=readelf
         shift # past argument
         ;;
       -h|--help)
         COMMAND=help
+        shift # past argument
+        ;;
+      -v|--version)
+        COMMAND=version
         shift # past argument
         ;;
       -u|--username)
@@ -593,6 +600,8 @@ main() {
   if [ "${COMMAND}" == "file" ]; then
     show_check1 "${PATHNAME%?}"
     show_check2 "${PATHNAME%?}"
+  elif [ "${COMMAND}" == "readelf" ]; then
+    show_readelf "${PATHNAME%?}"
   else
     show_this
   fi
