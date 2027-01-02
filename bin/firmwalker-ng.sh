@@ -167,6 +167,16 @@ function show_check2() {
   echo
   ${FILEBIN} "${1}" 2>/dev/null
 
+  echo && echo -e "\e[00;33m### IP ADDRESSES #########################################\e[00m"
+  ${STRINGBIN} "${1}" | ${GREPBIN} -E '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}' | ${SORTBIN} -u
+
+  echo && echo -e "\e[00;33m### URLS #################################################\e[00m"
+  ${STRINGBIN} "${1}" | ${GREPBIN} -E '(ssh|sftp)://([a-zA-Z0-9+_/%\.]+[-]*)+' | ${SORTBIN} -u
+  ${STRINGBIN} "${1}" | ${GREPBIN} -Eo '(http|https)://([a-zA-Z0-9+_/%\.]+[-]*)+' | ${SORTBIN} -u
+  ${STRINGBIN} "${1}" | ${GREPBIN} -Eo '(ftp|ftps|tftp)://([a-zA-Z0-9+_/%\.]+[-]*)+' | ${SORTBIN} -u
+
+  echo && echo -e "\e[00;33m### EMAILS ###############################################\e[00m"
+  ${STRINGBIN} "${1}" | ${GREPBIN} -E '([[:alnum:]_.-]+@[[:alnum:]_.-]+?\.[[:alpha:].]{2,6})' | ${SORTBIN} -u
 }
 
 function show_readelf() {
@@ -489,6 +499,7 @@ function show_this() {
   ${GREPBIN} -sRIEho '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}' --exclude-dir='dev' ${PATHNAME} | ${SORTBIN} -u
 
   echo && echo -e "\e[00;33m### URLS #################################################\e[00m"
+  ${GREPBIN} -sRIEoh '(ssh|sftp)://[^/"]+' --exclude-dir='dev' ${PATHNAME} | ${SORTBIN} -u
   ${GREPBIN} -sRIEoh '(http|https)://[^/"]+' --exclude-dir='dev' ${PATHNAME} | ${SORTBIN} -u
   ${GREPBIN} -sRIEoh '(ftp|ftps|tftp)://[^/"]+' --exclude-dir='dev' ${PATHNAME} | ${SORTBIN} -u
 
